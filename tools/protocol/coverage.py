@@ -47,7 +47,7 @@ def parse_table(path, bit_col, grade_col):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="wave/docs/protocol")
+    ap.add_argument("--root", default="docs/protocol")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 

@@ -1,13 +1,13 @@
 # tools/protocol
 
-只读分析 `wave-reference/20221030/client.wasm` 的小工具。所有行号均指
+只读分析 `reference/20221030/client.wasm` 的小工具。所有行号均指
 `build/wave/reference/client.wat`（wabt 输出）。
 
 ## 准备
 
 ```bash
 # 从原始 wasm 生成 WAT（仓库里的 build/ 是生成物，不入库）
-wasm2wat --enable-all wave-reference/20221030/client.wasm -o build/wave/reference/client.wat
+wasm2wat --enable-all reference/20221030/client.wasm -o build/wave/reference/client.wat
 ```
 
 ## `wat.py`
@@ -59,6 +59,6 @@ python3 tools/protocol/memops.py base 22172         # 基址表达式含 22172 �
 2. 用 `wtree.py at <gate>` 确认所在块和 store 目标。
 3. 用 `memops.py q load <offset> <width>` 找读者；用 `base` 找带基址常量的读者。
 4. 对“无读者”结论，再查析构函数（`$452/$587/$989/$153`）和函数表间接调用。
-5. 把结论写进 `wave/docs/protocol/09-field-audit.md`，标注 R/P/W/U。
+5. 把结论写进 `docs/protocol/09-field-audit.md`，标注 R/P/W/U。
 6. 运行 `python3 tools/protocol/coverage.py --check`，确认 04/09/README 的
    24 个掩码位等级一致；不一致时退出码为 1。

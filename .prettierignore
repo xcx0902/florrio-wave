@@ -1,47 +1,12 @@
-# Paths owned by other tools or produced by builds. Prettier is also limited
-# to an explicit file list by tools/format.mjs; this file protects direct CLI
-# use from touching history, dependencies and delivery output.
-#
-# Schema-generated outputs are listed at the end: tools/generate.mjs writes the
-# template text verbatim, so Prettier must neither read nor rewrite them.
-# Change their layout only in the templates, then regenerate.
+# Preserve historical client and captured evidence bytes.
+reference/
 archive/
-# Immutable historical clients are verified by SHA-256, never reformatted.
-wave-reference/
-# Deterministic original-client evidence and its generated complete inventory.
-wave/data/catalogs/20221030/client-tooltips.json
-wave/data/catalogs/20221030/world-pvp-movement.json
-wave/docs/client-tooltips-20221030.md
-# Generated original-client traces and bridge source retain their captured bytes.
-wave/docs/client-ui/captures/*.json
-wave/docs/client-ui/evidence/asm-index.json
+data/catalogs/20221030/client-tooltips.json
+data/catalogs/20221030/world-pvp-movement.json
+docs/client-tooltips-20221030.md
+docs/client-ui/captures/*.json
+docs/client-ui/evidence/asm-index.json
 node_modules/
 build/
-dist-next/
-dist-multiplayer/
-dist-multiplayer.stage-*/
-dist-next.stage-*/
 reports/
-release/
-.emcache/
-.vscode/
-client/public/
-package-lock.json
-*.woff2
-*.png
-*.ico
-*.wasm
-*.gz
-
-# Schema-generated outputs (schema/generated-outputs.json is the manifest).
-schema/generated/
-schema/generated-outputs.json
-schema/catalogs/drop-chances.json
-client/src/schema/
-docs/catalogs.md
-docs/multiplayer-protocol.md
-engine/include/engine/catalog/
-engine/include/engine/net/generated_multiplayer.hpp
-engine/include/engine/net/generated_protocol.hpp
-engine/include/engine/net/packet_key.hpp
-engine/include/engine/sim/generated_motion.hpp
+wave/reports/
