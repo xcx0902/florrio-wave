@@ -2,7 +2,8 @@
 
 独立仓库已采用扁平目录：`server/`、`web/`、`tools/`、`docs/`、`data/` 与
 `CMakeLists.txt` 直接位于根目录；开发计划见 [goals/](goals/README.md)，
-原始客户端位于 `reference/`。全部 42 个 Wave 开发提交保留原始哈希。
+原始客户端位于 `reference/`。42 个 Wave 开发提交逐条保留，历史从 Wave 开发开始。原始与重写后的提交对应关系见
+[提交映射](docs/wave-history-map.json)。
 拆分说明见 [REPOSITORY-SPLIT.md](REPOSITORY-SPLIT.md)。
 
 ```sh

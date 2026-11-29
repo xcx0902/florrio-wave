@@ -1,5 +1,5 @@
-# C++ style for the engine, native server, tools and their tests.
-# Pinned tool: clang-format 21.1.8 (see tools/format-tools.lock.json).
+# C++ style for the Wave server, tools and their tests.
+# Formatting profile: clang-format 21.1.8.
 # Only layout is decided here: includes are never reordered and string
 # literals are never split, so formatting cannot change behaviour.
 ---

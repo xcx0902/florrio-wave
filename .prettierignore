@@ -1,6 +1,5 @@
 # Preserve historical client and captured evidence bytes.
 reference/
-archive/
 data/catalogs/20221030/client-tooltips.json
 data/catalogs/20221030/world-pvp-movement.json
 docs/client-tooltips-20221030.md

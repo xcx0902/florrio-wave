@@ -1,0 +1,264 @@
+{
+  "removedPreWaveCommits": 57,
+  "preservedWaveDevelopmentCommits": 42,
+  "commits": [
+    {
+      "original": "3a4909046609ca341223aa5f3dcb71c7dfc03c5d",
+      "rewritten": "8f1ea679dcb647af1086558431b348bd8d4dbcbc",
+      "subject": "wave dev",
+      "kind": "wave-development"
+    },
+    {
+      "original": "23c17e40ae68d9b97624894a44fb0751cc0c4003",
+      "rewritten": "debead9b042992b39a0d84ccbb9c12efc3c483e3",
+      "subject": "wave W2",
+      "kind": "wave-development"
+    },
+    {
+      "original": "d06fc7b8bdb7dfee1bfbe7d3be66a2d9c9521d43",
+      "rewritten": "ff6a79a6154f61f2285f10b8e2906a3fdf456ce6",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "36f0c82be46d1145f82dfb173580b62f7239bacd",
+      "rewritten": "170c38db55fbd2d2ccea9e11f304bea80c3d8668",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "df388a7a96c9e6389e8de62f1c4e7944687a4322",
+      "rewritten": "fa2b95d5b9efb77a8e8d9af035b5da3fdfca8010",
+      "subject": "wave W3",
+      "kind": "wave-development"
+    },
+    {
+      "original": "db78298e57d20ed0cff023275d854ed3bb695376",
+      "rewritten": "ee892858d9f11e4cf3ffcec578bc1c260af70d48",
+      "subject": "extract data from client tooltips",
+      "kind": "wave-development"
+    },
+    {
+      "original": "b6ecb797fb5c8321c654b2831ed22c75c4daedfd",
+      "rewritten": "5ef0272f2152f5ca4c5ef25583ca77c914cd98bd",
+      "subject": "add all petals & mobs",
+      "kind": "wave-development"
+    },
+    {
+      "original": "3601de58b8d903983056cf2a31acbc831893c437",
+      "rewritten": "8815fd9ce2e9ec288d86b8006446d3374cf95570",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "5e4c2c197bc899cc52834dec6f035417f37b320a",
+      "rewritten": "9b01e93d6ca64d55b431032456438f9d734d1b9f",
+      "subject": "ignore pycache",
+      "kind": "wave-development"
+    },
+    {
+      "original": "96b64ff7e51673c9aab9b95a2aa3e8f7b140613b",
+      "rewritten": "38061b860737aa028fe9a37c5af2a9e0da1ad56a",
+      "subject": "wave protocol and fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "9b6416bc0712115866475bef57138137132fad1b",
+      "rewritten": "9a03344653852c0c66bd4939f98a8ca5ae359f7a",
+      "subject": "update wave protocol",
+      "kind": "wave-development"
+    },
+    {
+      "original": "9b5d9adf046b0b762486fec16ff8e91d2c87f8b0",
+      "rewritten": "c98c6b6fce6520926a6f4cb1e5f662fafeda7849",
+      "subject": "update wave protocol",
+      "kind": "wave-development"
+    },
+    {
+      "original": "ac4d024fc1cf6a09dd4b95245b0c89e6e3b39d5e",
+      "rewritten": "6838abccf9bfd1cb7b8e5588d6883d975156a688",
+      "subject": "update wave protocol and wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "fad13eb3333c275427297af387f62f3ff89d44df",
+      "rewritten": "55668528ae10c161d4e9e4a6ef208e4ec09bd441",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "ca6324f0e32775f8d763312f76842bceb6c785ac",
+      "rewritten": "b80b19231e33e8948334d9aa40842979917af0cc",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "f28fb8e62e3b95b3499a34c53af15482f4a743e2",
+      "rewritten": "a38252802ec1223c2c9113c1f9ae94e90f0ae6f7",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "ad802a221557fd12d6733dfbf243a17905c8138f",
+      "rewritten": "c53e9411111da742db9ac7da47aa1aa1d1e0949e",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "1848035341577def0f97b09dc8ed980e5aad744e",
+      "rewritten": "fada26d50da20ec3aa64058b9e0fdb1dfb6a6030",
+      "subject": "wave fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "179cd61bd8468fb04a9da2670f26f81afce6f9c1",
+      "rewritten": "be537bf113d88c68b6a6f13d85d793bc668cf4cf",
+      "subject": "wave squad fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "3dbba7a5b16d0b33bfaf113944bfc0420c568fa7",
+      "rewritten": "a9a597408220e70f7faf57d22d1467ddebf248e4",
+      "subject": "wave squad fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "e8e0b41039ecddab789170b0f2bc3b6eb99e8fcc",
+      "rewritten": "13a1643687e806ed2d5b633ce6d7718d19960d76",
+      "subject": "add wave client-ui docs",
+      "kind": "wave-development"
+    },
+    {
+      "original": "cecc12298fbca05ba1c1de2c9bbfdfa450bee951",
+      "rewritten": "78276ff19c5f8180eb567c70d19041c1aea710c2",
+      "subject": "wave refactor",
+      "kind": "wave-development"
+    },
+    {
+      "original": "20a2ade5d18dab97f83b0b4c2798793eed2bd660",
+      "rewritten": "5929350f5ffb185a2691a905fffafcbb0efe96f2",
+      "subject": "wave refactor and fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "76018b2c413b413640c704a949e4274186a1f4f9",
+      "rewritten": "a77bd5d255f98e3a6b987524ed2b16b0112e0d15",
+      "subject": "wave egg fixes + pretty generated catalog",
+      "kind": "wave-development"
+    },
+    {
+      "original": "3c8bb7c8c656d3a39633dc927f2e5767aa51eebc",
+      "rewritten": "2f1e3ca2714e469a8b9f687246966a4e66323091",
+      "subject": "wave original desert/ocean switch; no additional DOM",
+      "kind": "wave-development"
+    },
+    {
+      "original": "127f73866231c10777a4ffbb7ecba98dc230fe6e",
+      "rewritten": "bdb8d9fa920a7005bcb900986ce08a1dde5a1f0e",
+      "subject": "wave xp balance and fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "a03e6511c7364015c044b6103b4d35925a9b48bb",
+      "rewritten": "e773464bda114391224c1d91b566596e4f9eafd3",
+      "subject": "wave preview deploy",
+      "kind": "wave-development"
+    },
+    {
+      "original": "cb69d4eb54ab80076c255e99a1ba1c3f58fac93a",
+      "rewritten": "1bc5162cbd4ed8ac862973c9541892aba39587e1",
+      "subject": "wave settings show user id",
+      "kind": "wave-development"
+    },
+    {
+      "original": "3a1dcd45494410c1ac11530ce27ebfc89679f623",
+      "rewritten": "e3a542672288dcd0c9d01566eddc89c248410a13",
+      "subject": "wave mob movement update (sync from old version)",
+      "kind": "wave-development"
+    },
+    {
+      "original": "93ba25d613cc6caca5490d8976edc2745b173341",
+      "rewritten": "af8b9442977192b60fd082d6460afb058c1c4086",
+      "subject": "wave squad fixes and W4",
+      "kind": "wave-development"
+    },
+    {
+      "original": "aabb24b5844f46de3f72c58e61306a7f1684c545",
+      "rewritten": "0588132facf35de61333ef9d271d91c98f5c2493",
+      "subject": "update wave protocol",
+      "kind": "wave-development"
+    },
+    {
+      "original": "afbe199aeaa16ea3e7914fcd2507001a41aba56c",
+      "rewritten": "24b76cdb7d778a715ef93215dd1bcea54000a2a0",
+      "subject": "wave rare+ ant hole & pvp & more dev options",
+      "kind": "wave-development"
+    },
+    {
+      "original": "43128bad93714ca12e1d8d16f886065bc893abed",
+      "rewritten": "b44525b5ae111973f735c48ed93182949176a55f",
+      "subject": "wave ant size fix",
+      "kind": "wave-development"
+    },
+    {
+      "original": "ee18ef94d52657fe48c347872c43d69255a21a5d",
+      "rewritten": "5c5f51c2436b35076e51d43f975ed60a72064c95",
+      "subject": "wave pvp fixes",
+      "kind": "wave-development"
+    },
+    {
+      "original": "789a519ce8fd97d9b46c20e91696ee653cfaf561",
+      "rewritten": "1937fb75e4388e382733450aa2bc68e49cc1e2dc",
+      "subject": "wave Game Over fix",
+      "kind": "wave-development"
+    },
+    {
+      "original": "b84227a73d5bf13dbde35375a65d895d9b21caf3",
+      "rewritten": "835b635e156620224df1b0d3195bb0fe13c2da9b",
+      "subject": "wave ant hole: transfer everything to the hole position when hole closed",
+      "kind": "wave-development"
+    },
+    {
+      "original": "a7636a01b353d886d64f7016b5cf43a99d164b8d",
+      "rewritten": "7c98f1db9cbada1968d635ecca23102f22dffbcf",
+      "subject": "wave auto deploy tool",
+      "kind": "wave-development"
+    },
+    {
+      "original": "ec155ceb32b0e94c9280221613ef94598fe9215d",
+      "rewritten": "67c6beedb84e747991fede763ac7622445c5dbc2",
+      "subject": "wave rework ant hole close",
+      "kind": "wave-development"
+    },
+    {
+      "original": "037b52e67d1e01eb8bedf517617048d0237d373d",
+      "rewritten": "93f490c996d61655d685fc15ad295b88da5768b9",
+      "subject": "wave rework ant hole",
+      "kind": "wave-development"
+    },
+    {
+      "original": "d3a52585cedd7fa6a2bbd4859f69d927cb99190a",
+      "rewritten": "e91d26c9fdfd56ac17e82d5edd8842d0960641ed",
+      "subject": "wave leaf/yucca fix",
+      "kind": "wave-development"
+    },
+    {
+      "original": "0359b732d418ad931e3f69055e8cf0c22ff1d50f",
+      "rewritten": "cd026dc6520f9ecd3ff1a670876f3a2250a73a52",
+      "subject": "wave sandstorm / desert centipede rework",
+      "kind": "wave-development"
+    },
+    {
+      "original": "4b686197753d6dd78f53b21c2fc228f6b5d4aee8",
+      "rewritten": "91cca13e198a96948885b34f5cd85365a4602537",
+      "subject": "wave collected this run",
+      "kind": "wave-development"
+    },
+    {
+      "original": "c9ea6c53ed742fb529098f998ede83c4d511fe43",
+      "rewritten": "18a54eea9da9924b258db281f0cc2277809777da",
+      "subject": "Split Wave into standalone repository with flat layout",
+      "kind": "repository-split"
+    }
+  ]
+}

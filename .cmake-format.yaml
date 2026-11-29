@@ -1,5 +1,4 @@
-# CMake listfile style. Pinned tool: cmakelang 0.6.13
-# (see tools/format-tools.lock.json). Formatting never sorts commands:
+# Wave CMake style: cmakelang 0.6.13. Formatting never sorts commands:
 # option ordering can matter to later configure steps.
 format:
   line_width: 100

@@ -6,7 +6,7 @@
 
 ## 原件与换算
 
-原件为 [sp_server.wasm](../archive/tree/legacy/upstream/sp_server.wasm)，SHA-256：
+原件为 [sp_server.wasm](../reference/world-pvp/sp_server.wasm)，SHA-256：
 `75e51b2c50c9f6ca6f3b5232a0a89b396f8b0c14c0268dceece87641aacbe46d`。
 [提取工具](../tools/reference/world-pvp-movement.mjs) 在内存副本增加导出，运行原件的 22 个
 mob 初始化函数，从 `entity+104` 的 AI 组件读取游荡、追击、绕行和速度波形参数；不执行
