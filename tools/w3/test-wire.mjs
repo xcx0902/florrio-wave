@@ -108,6 +108,7 @@ export async function runW3(values) {
                 d.getUint16(u(u(p + 2360) + 68) + 108 + 2 * i, true),
               )
             : [],
+        appearance: u(p + 2360) ? d.getUint8(u(u(p + 2360) + 68) + 8) : null,
         token: localStorage.getItem('cp6_player_id'),
       };
     });
@@ -553,6 +554,7 @@ export async function runW3(values) {
     const activeMixed = await profile(mixed.page);
     assert.deepEqual(activeMixed.equipped.slice(0, 16), behaviorSeed.slots.slice(0, 8).flat());
     assert.deepEqual(activeMixed.cooldown, Array(8).fill(65535));
+    assert.equal(activeMixed.appearance, 0x0c, 'Antennae and Cutter decorations reach the flower');
     await mixed.page.mouse.down();
     await mixed.page.waitForTimeout(120);
     assert.ok((await fetch(host.url + 'wave/test/step/25', { method: 'POST' })).ok);
@@ -577,6 +579,65 @@ export async function runW3(values) {
       scope:
         'Original reader: all 270 inventory entries; mixed eight slots, three hidden passives, Antennae view scale and Pollen recharge. Other effect behavior is covered natively.',
     };
+    const decorations = [];
+    // Real native swaps exchange each passive with an ordinary reserve petal.
+    for (const [key, appearance, name] of [
+      ['Digit1', 0x08, 'cutter-only'],
+      ['Digit3', 0x00, 'no-decorations'],
+      ['Digit1', 0x04, 'antennae-only'],
+      ['Digit3', 0x0c, 'both-decorations'],
+    ]) {
+      await mixed.page.keyboard.press(key, { delay: 150 });
+      // Wait for the committed equipment before advancing exactly one tick.
+      // A swap may share a reliable batch with movement instead of leading it.
+      await mixed.page.waitForFunction(
+        (expected) => {
+          const d = new DataView(window.Module.asm.Jf.buffer),
+            u = (a) => d.getUint32(a, true),
+            p = u(u(u(4347728) + 2768)),
+            flower = u(p + 2360);
+          return flower && d.getUint8(u(flower + 68) + 8) === expected;
+        },
+        appearance,
+        { timeout: 6000 },
+      );
+      assert.ok((await fetch(host.url + 'wave/test/step/1', { method: 'POST' })).ok);
+      await mixed.page.waitForFunction(
+        (expected) => {
+          const d = new DataView(window.Module.asm.Jf.buffer),
+            u = (a) => d.getUint32(a, true),
+            p = u(u(u(4347728) + 2768)),
+            flower = u(p + 2360);
+          return (
+            flower &&
+            d.getUint8(u(flower + 68) + 8) === expected &&
+            Math.abs(d.getFloat32(p + 2316, true) - (expected & 0x04 ? 2 / 3 : 1)) < 1e-6
+          );
+        },
+        appearance,
+        { timeout: 6000 },
+      );
+      const equipped = await profile(mixed.page);
+      assert.ok(
+        Math.abs(equipped.visionScale - (appearance & 0x04 ? 2 / 3 : 1)) < 1e-6,
+        'Antennae vision updates on the first tick after swapping',
+      );
+      if (appearance & 0x04) {
+        assert.equal(equipped.cooldown[0], 65535, 'Antennae is ready immediately');
+      }
+      if (appearance & 0x08) {
+        assert.equal(equipped.cooldown[2], 65535, 'Cutter is ready immediately');
+      }
+      decorations.push({
+        name,
+        appearance: equipped.appearance,
+        visionScale: equipped.visionScale,
+        cooldown: equipped.cooldown,
+      });
+      await screenshot(mixed, name);
+    }
+    assert.deepEqual(mixed.errors, []);
+    report.cases.flowerDecorations = { status: 'passed', states: decorations };
     await mixed.context.close();
     await host.stop();
     host = null;

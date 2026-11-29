@@ -110,7 +110,8 @@ BodyRules Match::petal_body(Petal kind, Rarity rarity) const {
 }
 
 Tick Match::reload_ticks(Petal kind, Rarity rarity) const {
-  if (kind == Petal::none) {
+  // These permanent passives take effect on the first tick after equipment changes.
+  if (kind == Petal::none || kind == Petal::antennae || kind == Petal::cutter) {
     return 0;
   }
   return rules_.timing.ticks_ceil(Microseconds(static_cast<Microseconds::rep>(

@@ -478,6 +478,53 @@ void ground_and_revive() {
           "revive at dropped leaf location");
   }
 }
+void immediate_equipment_passives() {
+  for (const auto step_ms : {25, 50}) {
+    for (const auto rarity : {Rarity::common, Rarity::unusual, Rarity::rare, Rarity::epic,
+                              Rarity::legendary, Rarity::mythic}) {
+      auto rules = arena();
+      rules.timing.step = std::chrono::milliseconds(step_ms);
+      Match m({60}, 1, rules);
+      check(m.add_player({1}, {}, {Petal::none, Petal::none, Petal::basic}),
+            "start without equipment passives");
+      steps(m);
+      const auto body = flower(m);
+      check(m.equip({1}, 0, Petal::antennae, rarity) &&
+                m.equip({1}, 1, Petal::cutter, rarity),
+            "equip Antennae and Cutter during a match");
+      check(owner(m).petals[0].reload_ticks == 0 && owner(m).petals[1].reload_ticks == 0,
+            "equipment passives have no initial recharge");
+      steps(m);
+      near(owner(m).vision_multiplier,
+           catalog::dated().petal(Petal::antennae, rarity)->mechanics.vision_multiplier,
+           "Antennae vision takes effect on the next tick");
+      near(FixtureAccess::get(m, body).rules.contact_damage,
+           catalog::dated().petal(Petal::cutter, rarity)->mechanics.body_damage,
+           "Cutter body damage takes effect on the next tick");
+      check(owner(m).petals[0].entity && owner(m).petals[1].entity,
+            "passive entities are ready immediately");
+      check(m.equip({1}, 0, Petal::none) && m.equip({1}, 1, Petal::none),
+            "unequip both passives");
+      steps(m);
+      near(owner(m).vision_multiplier, 1, "unequipping Antennae restores normal vision");
+      near(FixtureAccess::get(m, body).rules.contact_damage, rules.player.contact_damage,
+           "unequipping Cutter restores normal body damage");
+      check(m.equip({1}, 0, Petal::antennae, rarity) &&
+                m.equip({1}, 1, Petal::cutter, rarity) && m.equip({1}, 2, Petal::stinger),
+            "re-equip passives and change an ordinary petal");
+      steps(m);
+      near(owner(m).vision_multiplier,
+           catalog::dated().petal(Petal::antennae, rarity)->mechanics.vision_multiplier,
+           "re-equipping Antennae applies vision immediately again");
+      near(FixtureAccess::get(m, body).rules.contact_damage,
+           catalog::dated().petal(Petal::cutter, rarity)->mechanics.body_damage,
+           "re-equipping Cutter applies body damage immediately again");
+      check(owner(m).petals[2].reload_ticks > 0 && !owner(m).petals[2].entity,
+            "ordinary petals retain their recharge");
+    }
+  }
+}
+
 void lightning_and_passives() {
   Match m({7}, 1, arena());
   m.add_player({1}, {},
@@ -1382,6 +1429,7 @@ int main() {
     phase = "ground/revive";
     ground_and_revive();
     phase = "lightning/passives";
+    immediate_equipment_passives();
     lightning_and_passives();
     phase = "monsters";
     monsters();

@@ -60,6 +60,9 @@ int main(int argc, char** argv) {
         for (std::size_t i = 0; i < active.size(); ++i) {
           seed.slots[i] = active[i];
         }
+        // Native number-key swaps require a populated reserve slot.
+        seed.slots[8] = wave::store::Item{1, 0};
+        seed.slots[10] = wave::store::Item{1, 1};
       }
       if (squad) {
         seed.xp = 4109;

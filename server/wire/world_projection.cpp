@@ -264,7 +264,16 @@ WorldSnapshot WorldProjection::build(const app::RoomManager& rooms, const app::M
       }
       if (flower) {
         mask |= 0x20 | 0x100;
-        body.byte(0);
+        const auto& owner =
+            *std::ranges::find(view->players, e.owner->player, &sim::PlayerView::id);
+        // $622 -> $471: flower appearance flags select the native decorations.
+        // Only active equipment contributes; reserve slots have no body effect.
+        body.byte((std::ranges::find(owner.loadout, sim::Petal::antennae) != owner.loadout.end()
+                       ? 0x04
+                       : 0) |
+                  (std::ranges::find(owner.loadout, sim::Petal::cutter) != owner.loadout.end()
+                       ? 0x08
+                       : 0));
         body.byte(0);
         const auto member_it = std::ranges::find_if(room->members, [&](const auto& token) {
           return rooms.member(token)->id == e.owner->player;
@@ -272,8 +281,6 @@ WorldSnapshot WorldProjection::build(const app::RoomManager& rooms, const app::M
         const auto* member = member_it == room->members.end() ? nullptr : rooms.member(*member_it);
         body.byte(member && member->profile ? std::min(255u, member->profile->level) : 1);
         body.byte(0);
-        const auto& owner =
-            *std::ranges::find(view->players, e.owner->player, &sim::PlayerView::id);
         // $601/$55: sixteen (type vu, rarity byte) slots; active slots precede reserves.
         for (std::size_t slot = 0; slot < 16; ++slot) {
           const auto count = member && member->profile
