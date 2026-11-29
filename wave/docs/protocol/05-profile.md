@@ -55,7 +55,7 @@ body   = 607 字节（flags bit 3 置位时再追加 1 个 vu 经验值）
 | ---: | ---: | --- | --- | --- | --- | :---: |
 | 1 | 0 | u8 | `level` | profile `+8` | 等级；`$2350` 读取，UI 显示 | A |
 | 2 | 1 | u8 | `flags` | profile `+9` | 能力位，见上表 | A/B |
-| 3 | 2 | 276 × vu | `array0[276]` | profile `+12`，每项 u32（stride 4） | 服务端注释称其为 2022-10-20 前的伪随机合成失败计数；参考实现只写 0；**未找到客户端读取点**（write-only） | B/C |
+| 3 | 2 | 276 × vu | `collected[276]` | profile `+12`，每项 u32（stride 4） | 本局已提交的拾取数量；`kind*6+rarity`；`$939` 用于死亡界面的 Collected this run | A/B |
 | 4 | 278 | 4 × vu | `unknown[4]` | profile `+2220..2235`，u32 | 索引整数集合；`$601` 增量读取支持按索引更新；**无任何读取者**，不能命名为 highest wave | B |
 | 5 | 282 | NUL 字符串 | `account_status` | profile `+2252` | 设置底部的账户状态；`$939` 复制到 UI 字符串 `4300632`，空串回退为 `(logging in)`；本地已接入访客发送 `User ID: ` 加 `cp6_player_id` 的前 12 个十六进制字符 | A/B |
 | 6 | 283 | f32 | `camera_y` | profile `+2264` | 镜头 Y；`$991` 每帧使用 | A |
@@ -78,7 +78,7 @@ body   = 607 字节（flags bit 3 置位时再追加 1 个 vu 经验值）
 
 ## 3. 变长规则
 
-1. `array0[276]`、`unknown[4]`、`inventory[276]` 都是 **固定 276/4 个 vu 元素**，
+1. `collected[276]`、`unknown[4]`、`inventory[276]` 都是 **固定 276/4 个 vu 元素**，
    不是“先读计数再读元素”；基线全为 0，所以每个元素占 1 字节。
 2. `unknown[4]` 在客户端内存中是 4 个 u32（`+2220/+2224/+2228/+2232`）；
    全模块没有任何 `load` 命中这四个偏移，**已证明 write-only**。
@@ -104,7 +104,7 @@ body   = 607 字节（flags bit 3 置位时再追加 1 个 vu 经验值）
 | `camera_x/y` | `$991` | 每帧写相机；X=`+2376`，Y=`+2264` |
 | `zoom` | `$991`、`$3384` | 视野缩放；`$3384` 用 `1920/scale`、`1080/scale` 算边界 |
 | `control_handle` | `$973`、`$939` | 输入绑定到该句柄；重生后换新句柄，旧输入被拒绝 |
-| `array0[276]` | — | 无读取者；write-only |
+| `collected[276]` | `$939` | 逐项检查 profile `+12`；非零时显示 Collected this run 和对应物品卡片 |
 | `inventory` | — | 无读取者（write-only）；W3 `before.inventory` 是服务端快照 |
 | `account_status` | `$939` | 复制到设置底部的账户状态；空串回退为 `(logging in)` |
 | `string_b` | `$939` | 复制到全局 `839924`；参考数据为空 |
@@ -122,7 +122,7 @@ body   = 607 字节（flags bit 3 置位时再追加 1 个 vu 经验值）
 ```text
 level                     1 B
 flags (saved ? 10 : 0)    1 B
-276 × integer(0)          276 B   # array0 (legacy craft counters)
+276 × integer(count)      ≥276 B  # collected this run
 4 × integer(0)            4 B     # unknown
 text("")                  1 B     # string_a (local nickname)
 real(camera.y)            4 B
@@ -152,6 +152,15 @@ if (saved) integer(frac)  1..3 B  # xp fraction
 | 经验条不动 | flags 未置 bit 3，客户端不读取末尾 xp_fraction |
 | 合成按钮灰色 | flags 未置 bit 1，`$436` 直接返回 |
 
+### 本局收集统计
+
+`$939` 使用 `profile+12` 的 46×6 数组判断是否显示 **Collected this run**，
+并把它交给原生物品列表绘制。此前将这组字段标为旧制作计数是错误的。
+服务端只在拾取事务成功完成后累计到拾取者的 `Member.collected`；数据库重试不重复累计。
+统计跨死亡、复活和同局重连保留，Continue 离场后仍供 GAME OVER 读取，
+成功加入下一局时清空。旧局延迟完成的事务不能进入新局统计。
+没有拾取时数组全零，沿用原版隐藏空面板的行为。
+
 ## 7. 未决问题（已缩小）
 
 - `unknown[4]`（profile `+2220..2235`）的语义：已证明**无读取者**，但无法从
@@ -160,7 +169,5 @@ if (saved) integer(frac)  1..3 B  # xp fraction
   复制到全局字符串，但具体 UI 标签未定。
 - `scalar3_target`（wire 319 / profile `+2336`）在参考数据中恒为 0；它和
   zoom `+2316` 同组消费，`+2340` 是渲染值、`+2352` 是时间戳；可以安全地写 0。
-- `array0[276]`：参考服务端只写 0，客户端未找到读取点；服务端注释称其为旧版
-  伪随机合成失败计数，但本构建没有消费者，不能据此推断 UI 行为。
 - `inventory[276]`：同样未找到从 profile 基址读取的消费者（write-only）；
   客户端的装备槽/快捷栏来自 S→C 36/12，而不是这个数组。

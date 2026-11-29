@@ -318,9 +318,13 @@ void economy() {
   {
     std::atomic<unsigned> reward_commits = 0;
     std::atomic<bool> fail_second_reward = false;
+    std::atomic<bool> fail_pickup_ack = false;
     store::Options options;
     options.allow_test_seed = true;
     options.fault = [&](store::FaultPoint point) {
+      if (point == store::FaultPoint::after_commit && fail_pickup_ack.exchange(false)) {
+        throw std::runtime_error("W3 lost pickup acknowledgement");
+      }
       if (point == store::FaultPoint::before_commit && fail_second_reward &&
           ++reward_commits == 2) {
         fail_second_reward = false;
@@ -397,13 +401,19 @@ void economy() {
     const auto second_item = drops.back().item;
     check(count(*a.profile, item) == 0 && count(*b.profile, item) == 0,
           "out of pickup range never grants inventory");
+    check(a.collected.empty() && b.collected.empty(),
+          "starting inventory and unclaimed drops are not collected this run");
     sim::FixtureAccess::position(match, *player(rooms, a).body, {190, 0});
     sim::FixtureAccess::position(match, *player(rooms, b).body, {200, 0});
     const auto pickup_tick = drops.front().available_tick;
+    fail_pickup_ack = true;
     while (match.view().phase != sim::Phase::ended && match.view().next_tick <= pickup_tick) {
       rooms.step();
     }
     check(rooms.wait_storage(), "pickup claim commits");
+    const store::Inventory collected{{item, 1}, {second_item, 1}};
+    check(a.collected.empty() && b.collected == collected,
+          "only the recipient sees committed pickups once despite a lost ACK");
     check(count(*a.profile, item) == 0 && count(*b.profile, item) == 1 &&
               count(*a.profile, second_item) == 0 && count(*b.profile, second_item) == 1 &&
               rooms.room(a)->drops.empty(),
@@ -424,6 +434,20 @@ void economy() {
           "deadline and repeated ticks do not credit an uncompleted wave or duplicate rewards");
     check(count(*b.profile, item) == 1 && a.profile->xp == seed.xp + definition->xp,
           "drop and root rewards remain single after repeated polling");
+    check(b.collected == collected, "repeated polling does not duplicate run totals");
+    if (const auto body = player(rooms, b).body) {
+      sim::FixtureAccess::kill(match, *body, owner);
+      rooms.step();
+      check(rooms.wait_storage(), "death reward work settles");
+    }
+    check(b.collected == collected, "death preserves the run summary");
+    rooms.disconnect(b.token, 2);
+    auto& reconnected = rooms.admit(b.token, 3);
+    check(&reconnected == &b && b.collected == collected, "reconnecting preserves collected items");
+    check(rooms.command(b, wire::Leave{}, {}) && b.collected == collected,
+          "leaving keeps the summary for the final GAME OVER screen");
+    check(rooms.command(b, wire::Ready{true}, {}) && b.collected.empty(),
+          "starting a new run clears the previous summary");
     a_saved = *a.profile;
     b_saved = *b.profile;
   }

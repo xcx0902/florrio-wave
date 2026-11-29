@@ -70,6 +70,7 @@ struct RoomManager::StorageState {
     };
     std::string room;
     std::string match;
+    sim::MatchId match_id;
     std::vector<store::RewardEvent> events;
     std::vector<Pickup> pickups;
   };
@@ -604,14 +605,21 @@ void RoomManager::enter(Member& entry, Room& target) {
   target.members.push_back(entry.token);
 }
 
-bool RoomManager::add_player(const Member& member, sim::Match& match, std::size_t seat) const {
+bool RoomManager::add_player(Member& member, sim::Match& match, std::size_t seat) const {
   const auto start = sim::Vec2{double(seat) * 24 - 12, 0};
+  bool added;
   if (member.profile && seat >= loadouts_.size()) {
     auto [petals, rarities] = loadout(*member.profile);
-    return match.add_player(member.id, start, std::move(petals), std::move(rarities));
+    added = match.add_player(member.id, start, std::move(petals), std::move(rarities));
+  } else {
+    const auto fallback = default_loadout(seat);
+    added = match.add_player(member.id, start, {fallback.begin(), fallback.end()});
   }
-  const auto fallback = default_loadout(seat);
-  return match.add_player(member.id, start, {fallback.begin(), fallback.end()});
+  if (added) {
+    member.collected_match = match.id();
+    member.collected.clear();
+  }
+  return added;
 }
 
 bool RoomManager::find_public(Member& entry) {
@@ -915,6 +923,7 @@ void RoomManager::settle_economy(Room& room, const sim::MatchView& after) {
   auto batch = std::make_shared<StorageState::Batch>();
   batch->room = room.code;
   batch->match = room.economy_id;
+  batch->match_id = after.id;
   struct Eligible {
     const Member* member;
     sim::Vec2 position;
@@ -1197,6 +1206,25 @@ void RoomManager::flush_economy() {
             [this, profiles, batch] {
               for (const auto& [guest, profile] : *profiles) {
                 apply_profile(profile);
+              }
+              // Publish only committed pickups, once per completed batch. Keep
+              // the summary after Continue, but never credit an older run to a new one.
+              for (const auto& event : batch->events) {
+                if (event.scope != "pickup") {
+                  continue;
+                }
+                for (const auto& reward : event.recipients) {
+                  const auto& profile = profiles->at(reward.guest_id);
+                  const auto member = members_.find(profile.guest_token);
+                  if (member == members_.end() ||
+                      member->second.collected_match != batch->match_id) {
+                    continue;
+                  }
+                  for (const auto& [item, count] : reward.items) {
+                    auto& total = member->second.collected[item];
+                    total += std::min<store::Count>(count, UINT32_MAX - total);
+                  }
+                }
               }
               const auto room = rooms_.find(batch->room);
               if (room != rooms_.end() && room->second.economy_id == batch->match) {

@@ -416,9 +416,13 @@ WorldSnapshot WorldProjection::build(const app::RoomManager& rooms, const app::M
   profile.byte(saved ? std::min(255u, saved->level) : 1);
   // $2350/$2348: economy and level/XP; $2588: the local Ready toggle.
   profile.byte((saved ? 10 : 0) | (viewer.ready ? 16 : 0));
-  // The first 276 values are legacy craft counters; fresh post-Oct-20 rolls are independent.
-  for (unsigned i = 0; i < 276; ++i) {
-    profile.integer(0);
+  // $939 reads profile+12 as kind*6+rarity for "Collected this run".
+  for (unsigned kind = 0; kind < 46; ++kind) {
+    for (unsigned rarity = 0; rarity < 6; ++rarity) {
+      const auto item = viewer.collected.find({kind, static_cast<std::uint8_t>(rarity)});
+      profile.integer(item == viewer.collected.end() ? 0
+                                                     : static_cast<std::uint32_t>(item->second));
+    }
   }
   for (unsigned i = 0; i < 4; ++i) {
     profile.integer(0);

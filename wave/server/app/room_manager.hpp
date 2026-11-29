@@ -33,6 +33,8 @@ struct Member {
   sim::Biome biome = sim::Biome::garden;
   sim::Mode mode = sim::Mode::waves;
   std::optional<store::Profile> profile;
+  sim::MatchId collected_match{};
+  store::Inventory collected;
   std::deque<std::pair<std::uint64_t, store::Result>> craft_results;
   std::uint64_t craft_sequence = 0;
   std::size_t session_refs = 0;
@@ -153,7 +155,7 @@ class RoomManager {
   void leave(Member& member);
   bool create_room(Member& member, bool private_room);
   void enter(Member& member, Room& room);
-  bool add_player(const Member& member, sim::Match& match, std::size_t seat) const;
+  bool add_player(Member& member, sim::Match& match, std::size_t seat) const;
   bool find_public(Member& member);
   bool join_running_public(Member& member);
   bool join_pvp(Member& member);
