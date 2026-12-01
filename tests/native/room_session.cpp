@@ -146,19 +146,23 @@ void orbit_buttons() {
   };
   const auto orbit_for = [&](unsigned buttons) {
     check(rooms.command(member, wire::Move{buttons, 0, 0}, life), "Orbit input accepted");
-    rooms.step();
+    for (unsigned step = 0; step < 120; ++step) {
+      rooms.step();
+    }
     return distance();
   };
   const auto idle = orbit_for(0);
   const auto attack = orbit_for(1);
   const auto defend = orbit_for(2);
   check(attack > idle && defend < idle, "Attack expands and defense contracts the orbit");
-  check(std::abs(orbit_for(3) - defend) < 1e-8, "Defense wins if both buttons are held");
-  check(std::abs(orbit_for(256) - idle) < 1e-8, "Unrelated buttons leave orbit unchanged");
+  check(std::abs(orbit_for(3) - defend) < 0.5, "Defense wins if both buttons are held");
+  check(std::abs(orbit_for(256) - idle) < 0.5, "Unrelated buttons leave orbit unchanged");
   orbit_for(1);
   rooms.disconnect(member.token, 1);
-  rooms.step();
-  check(std::abs(distance() - idle) < 1e-8, "Disconnect clears held orbit mode");
+  for (unsigned step = 0; step < 120; ++step) {
+    rooms.step();
+  }
+  check(std::abs(distance() - idle) < 0.5, "Disconnect clears held orbit mode");
 }
 
 void squad_departure() {

@@ -362,17 +362,6 @@ WorldSnapshot WorldProjection::build(const app::RoomManager& rooms, const app::M
       const Key key{e.id.match.value, e.id.slot, e.id.generation};
       record.record(handle(e.id), mask, body, flower,
                     area_changed || (e.ground_web && !rendered_.contains(key)));
-      if (e.petal && e.anchor && !rendered_.contains(key)) {
-        // $601 snaps all first-frame poses, including duplicate records.
-        // Establish the flower center for one broadcast; the next orbit pose
-        // then uses $973/$41's native interpolation on the drawn petal.
-        const auto anchor = std::ranges::find(view->entities, *e.anchor, &sim::EntityView::id);
-        if (anchor == view->entities.end()) {
-          throw std::runtime_error("World projection petal anchor missing");
-        }
-        set_real(record.bytes, 8 + position_offset, anchor->position.x * world_scale);
-        set_real(record.bytes, 12 + position_offset, anchor->position.y * world_scale);
-      }
       rendered_.insert_or_assign(key,
                                  Rendered{record.bytes,
                                           8 + flags_offset,

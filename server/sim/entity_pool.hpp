@@ -70,6 +70,8 @@ struct Entity {
   bool held = false;
   double flight_speed = 0;
   double flight_impulse = 0;
+  Vec2 orbit_velocity;
+  Tick orbit_spring_tick = std::numeric_limits<Tick>::max();
   std::vector<DeferredDamage> deferred;
 };
 

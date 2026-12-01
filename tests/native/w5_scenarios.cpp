@@ -325,7 +325,7 @@ Rules pvp_arena() {
 void pvp_combat_score() {
   Match m({10}, 11, pvp_arena());
   m.add_player({1}, {}, {Petal::basic});
-  m.add_player({2}, {1, 0}, {});
+  m.add_player({2}, {200, 0}, {});
   step(m);
   const auto a = FixtureAccess::body(m), b = FixtureAccess::body(m, {2});
   check(FixtureAccess::entity(m, a).view.faction != FixtureAccess::entity(m, b).view.faction,

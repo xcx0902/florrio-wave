@@ -964,12 +964,14 @@ void remaining_petals() {
     Match m({11}, 1, arena());
     m.add_player({1}, {}, {Petal::wing, Petal::bubble});
     steps(m);
-    near(FixtureAccess::get(m, petal(m)).view.position.length(), 14, "Wing stays on idle orbit");
+    check(FixtureAccess::get(m, petal(m)).view.position.length() > 0 &&
+              FixtureAccess::get(m, petal(m)).view.position.length() < 14,
+          "Wing spring starts between the flower center and idle orbit");
     m.queue({owner(m).life, {}, true, false});
-    steps(m);
+    steps(m, 12);
     check(FixtureAccess::get(m, petal(m)).view.position.length() >
               catalog::dated().petal(Petal::wing, Rarity::common)->mechanics.attack_distance,
-          "Wing oscillates beyond its attack range");
+          "Wing spring expands beyond its attack range");
     const auto bubble = petal(m, 1);
     m.queue({owner(m).life, {}, false, true});
     steps(m, 20);

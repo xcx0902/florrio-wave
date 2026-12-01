@@ -583,9 +583,12 @@ void terminal_snapshot() {
     app::RoomManager rooms(fixture, 7, {}, db);
     auto& member = rooms.admit("", 1);
     rooms.command(member, wire::Ready{true}, {});
-    rooms.step();
+    for (unsigned step = 0; step < 20 && rooms.room(member)->match->view().phase != sim::Phase::ended;
+         ++step) {
+      rooms.step();
+    }
     check(rooms.room(member)->match->view().phase == sim::Phase::ended,
-          "first tick can clear final wave");
+          "spring-start petal can clear final wave");
     check(rooms.wait_storage() && member.profile->xp == xp && member.profile->highest_wave == 1 &&
               count(*member.profile, rose) == 1,
           "terminal life snapshot preserves first-tick survivor XP, wave and in-range pickup");

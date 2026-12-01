@@ -20,6 +20,15 @@ const Interaction& interaction(Faction source, Faction target) {
 }
 
 constexpr auto heal_travel_time = std::chrono::milliseconds(225);
+// Ported from the recovered legacy petal spring. Time is milliseconds for the
+// distance factor and damping curve, matching the original server tick math.
+constexpr double orbit_spring_distance_scale = 0.0011111111111111111;
+constexpr double orbit_spring_min_factor = 0.009999999776482582;
+constexpr double orbit_spring_max_factor = 2.0;
+constexpr double orbit_spring_acceleration = 0.007;
+constexpr double motion_damping = 0.992;
+constexpr double motion_drag_scale = 124.99999999999989;
+constexpr double velocity_epsilon = 2.220446049250313e-16;
 
 bool can_receive_healing(const detail::Entity& source, const detail::Entity& target, Tick tick) {
   return interaction(source.view.faction, target.view.faction).heal &&
@@ -29,6 +38,36 @@ bool can_receive_healing(const detail::Entity& source, const detail::Entity& tar
 
 double dot(Vec2 a, Vec2 b) {
   return a.x * b.x + a.y * b.y;
+}
+
+void advance_orbit_spring(detail::Entity& petal, Vec2 target, double seconds, Tick tick) {
+  // update_orbits runs again after contacts. Only the first pass may integrate
+  // the spring, otherwise one simulation tick would apply twice the impulse.
+  if (petal.orbit_spring_tick == tick) {
+    return;
+  }
+  const auto delta = target - petal.view.position;
+  const double distance_squared = dot(delta, delta);
+  const double distance = std::sqrt(distance_squared);
+  const Vec2 direction =
+      distance >= velocity_epsilon ? delta * (1 / distance) : Vec2{1, 0};
+  const double factor =
+      std::clamp(distance_squared * orbit_spring_distance_scale, orbit_spring_min_factor,
+                 orbit_spring_max_factor);
+  const double milliseconds = seconds * 1000;
+  petal.orbit_velocity += direction * (milliseconds * orbit_spring_acceleration * factor);
+
+  const double damping = std::pow(motion_damping, milliseconds);
+  const double drag = motion_drag_scale - damping * motion_drag_scale;
+  petal.view.position = petal.view.position + petal.orbit_velocity * drag;
+  petal.orbit_velocity = petal.orbit_velocity * damping;
+  if (std::abs(petal.orbit_velocity.x) < velocity_epsilon) {
+    petal.orbit_velocity.x = 0;
+  }
+  if (std::abs(petal.orbit_velocity.y) < velocity_epsilon) {
+    petal.orbit_velocity.y = 0;
+  }
+  petal.orbit_spring_tick = tick;
 }
 
 void rebound_player_mob(detail::Entity& player, detail::Entity& mob, const Rules& rules,
@@ -269,9 +308,11 @@ void Match::update_orbits() {
     auto& petal = entities_.at(slot);
     if (petal.view.group != Group::petal || petal.projectile || petal.held ||
         petal.view.ground_web || !petal.view.anchor) {
+      petal.orbit_velocity = {};
       continue;
     }
     if (petal.healing) {
+      petal.orbit_velocity = {};
       if (petal.view.petal == Petal::leaf && tick_ >= petal.healing->arrival) {
         // Keep the arrived Leaf centered even after the mob's contacts move it.
         if (const auto* target = entities_.get(petal.healing->recipient)) {
@@ -342,7 +383,7 @@ void Match::update_orbits() {
     }
     // Egg art is upright at zero; its position still follows the orbit phase.
     petal.view.heading_rad = p.kind == Petal::egg ? 0 : heading;
-    petal.view.position = body.position + offset * radius + cluster_offset;
+    advance_orbit_spring(petal, body.position + offset * radius + cluster_offset, seconds, tick_);
   }
 }
 

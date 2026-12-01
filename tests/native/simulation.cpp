@@ -386,15 +386,17 @@ void geometry_and_combat() {
   step(edge);
   check(entity(edge, *runner.body)->position == Vec2{98, 0}, "running clamps at radius minus body");
   check(edge.queue(Input{runner.life, {0, 0}}), "stop running");
+  const auto before_knockback = entity(edge, *runner.petals.front().entity)->position;
   FixtureAccess::shove(edge, *runner.body, {500, 500});
   step(edge);
   const auto pushed = entity(edge, *runner.body).value();
   const auto orbiting = entity(edge, *runner.petals.front().entity)->position;
   check(pushed.position.length() <= 98 && pushed.position.y > 0,
         "diagonal knockback respects the flower's center limit");
-  check(orbiting.length() > 99 &&
-            std::abs((orbiting - pushed.position).length() - rules.orbit_radius) < 1e-9,
-        "the petal keeps its orbit radius outside the circular boundary");
+  const auto initial_gap = (orbiting - pushed.position).length();
+  check(initial_gap > rules.orbit_radius &&
+            (orbiting - before_knockback).length() > 0,
+        "the petal spring follows the flower outside the circular boundary");
   check(edge.queue(Input{runner.life, {0, -1}}), "turn inward");
   step(edge);
   check(entity(edge, *runner.body)->heading_rad < -1, "movement heading is exposed in radians");
