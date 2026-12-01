@@ -85,6 +85,16 @@ function rendered(observe = false) {
       flags: d.getUint8(g + 8),
       flash: u(g + 76),
       fading: d.getUint8(g + 40),
+      face: u(e + 68)
+        ? {
+            appearanceFlags: d.getUint8(u(e + 68) + 8),
+            gaze: d.getUint8(u(e + 68) + 11),
+            mouth: f(u(e + 68) + 904 + 16),
+            angryEyes: f(u(e + 68) + 904 + 20),
+            statusTints: [24, 28].map(offset => f(u(e + 68) + 904 + offset)),
+            pupils: Array.from({ length: 4 }, (_, i) => f(u(e + 68) + 904 + i * 4)),
+          }
+        : undefined,
     });
   }
   const flower = entities.find((e) => e.id === (body ? u(body + 28) : 0));
@@ -393,6 +403,92 @@ export async function protocolEffectsCase({ browser, snapshot, nativeDir, output
     for (const entry of clients) {
       await entry.context.close();
     }
+    await host.stop();
+  }
+}
+
+export async function flowerFacesCase({ browser, snapshot, nativeDir, output, report }) {
+  const host = await startHost({ snapshot, nativeDir, port: 0, fixture: true });
+  const clients = [];
+  const samples = [];
+  report.cases['flower-faces'] = { status: 'failed' };
+  try {
+    const a = await client(browser, host.url, 'face-A');
+    clients.push(a);
+    await pause(600);
+    await a.page.mouse.click(660, 408);
+    await a.page.waitForFunction(() => location.hash.startsWith('#wavelocal-'));
+    const b = await client(browser, host.url + new URL(a.page.url()).hash, 'face-B');
+    clients.push(b);
+    await pause(700);
+    await a.page.mouse.click(660, 256);
+    await b.page.mouse.click(660, 256);
+    const advance = async () => {
+      const response = await fetch(host.url + 'wave/test/step/1', { method: 'POST' });
+      assert.ok(response.ok);
+      await pause(450);
+      for (const entry of clients) assert.deepEqual(entry.errors, []);
+    };
+    await advance();
+    await aim(b);
+    const sample = async name => {
+      const scene = await b.page.evaluate(rendered);
+      const body = scene.entities.find(e => e.id === scene.control);
+      assert.ok(body?.face, 'The original renderer draws the controlled flower');
+      assert.equal(body.angle, 0, 'The flower stays upright as its gaze changes');
+      const remoteScene = await a.page.evaluate(rendered);
+      const remote = remoteScene.entities.find(e => e.id === scene.control);
+      assert.ok(remote?.face, 'The other client renders the same flower');
+      assert.equal(remote.angle, 0);
+      assert.equal(remote.face.appearanceFlags, body.face.appearanceFlags);
+      assert.equal(remote.face.gaze, body.face.gaze);
+      assert.ok(Math.abs(remote.face.mouth - body.face.mouth) < 0.05);
+      assert.ok(Math.abs(remote.face.angryEyes - body.face.angryEyes) < 0.05);
+      assert.ok(remote.face.statusTints.every(value => Math.abs(value) < 0.001));
+      assert.ok(remote.face.pupils.every((value, i) => Math.abs(value - body.face.pupils[i]) < 0.06));
+      const file = `flower-${name}.png`;
+      await b.page.screenshot({ path: path.join(output, file) });
+      samples.push({ name, face: body.face, remoteFace: remote.face, screenshot: file });
+      return body.face;
+    };
+    for (const [name, down, up, mask] of [
+      ['attack', ['left'], [], 1],
+      ['defend', ['right'], ['left'], 2],
+      ['both', ['left'], [], 3],
+      ['released', [], ['left', 'right'], 0],
+    ]) {
+      for (const button of up) await b.page.mouse.up({ button });
+      for (const button of down) await b.page.mouse.down({ button });
+      await until(() => b.move.buttons === mask, 'Real button state reaches the wire');
+      await advance();
+      const face = await sample(name);
+      assert.equal(face.appearanceFlags & 3, mask, 'Original flower receives the held actions');
+      const mouth = mask & 1 ? -5 : mask & 2 ? -3 : 5;
+      assert.ok(Math.abs(face.mouth - mouth) < 0.05, `${name}: the original mouth changes shape`);
+      assert.ok(Math.abs(face.angryEyes - Number(Boolean(mask & 1))) < 0.05,
+        `${name}: the original eyes change shape`);
+      assert.ok(face.statusTints.every(value => Math.abs(value) < 0.001),
+        'Ordinary attack/defend never apply poison or damage status colors');
+    }
+    for (const [name, direction] of [
+      ['right', [1, 0]], ['down', [0, 1]], ['left', [-1, 0]], ['up', [0, -1]],
+    ]) {
+      await aim(b, direction);
+      await advance();
+      const face = await sample(`look-${name}`);
+      for (let eye = 0; eye < 2; ++eye) {
+        assert.ok(Math.hypot(face.pupils[eye * 2] - direction[0],
+          face.pupils[eye * 2 + 1] - direction[1]) < 0.06,
+        `${name}: both original pupils follow movement`);
+      }
+    }
+    Object.assign(report.cases['flower-faces'], { status: 'passed', samples });
+  } finally {
+    await writeFile(path.join(output, 'flower-faces.json'), JSON.stringify({
+      samples,
+      clients: clients.map(e => ({ name: e.name, errors: e.errors, frames: e.frames })),
+    }, null, 2) + '\n');
+    for (const entry of clients) await entry.context.close();
     await host.stop();
   }
 }

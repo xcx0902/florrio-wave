@@ -546,7 +546,10 @@ MatchView Match::view() const {
   view.mode = rules_.mode;
   view.ant_holes = ant_holes_;
   for (const auto& entry : players_) {
-    view.players.push_back(entry.view);
+    auto& player = view.players.emplace_back(entry.view);
+    player.attack = entry.attack;
+    player.defend = entry.defend;
+    player.aim_angle = entry.aim_angle;
   }
   view.catalog_version = rules_.catalog.version;
   view.catalog_sha256 = rules_.catalog.sha256;

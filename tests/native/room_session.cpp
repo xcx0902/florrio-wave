@@ -149,6 +149,9 @@ void orbit_buttons() {
     for (unsigned step = 0; step < 120; ++step) {
       rooms.step();
     }
+    const auto pose = rooms.room(member)->match->view().players.front();
+    check(pose.attack == bool(buttons & 1) && pose.defend == bool(buttons & 2),
+          "Projection sees the authoritative held attack and defend state");
     return distance();
   };
   const auto idle = orbit_for(0);
@@ -163,6 +166,8 @@ void orbit_buttons() {
     rooms.step();
   }
   check(std::abs(distance() - idle) < 0.5, "Disconnect clears held orbit mode");
+  const auto pose = rooms.room(member)->match->view().players.front();
+  check(!pose.attack && !pose.defend, "Disconnect also clears the projected expression");
 }
 
 void squad_departure() {

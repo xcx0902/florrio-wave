@@ -175,7 +175,7 @@ python3 tools/protocol/consts.py 988 145 461
 | 10 | S→C 37 | 账号身份：3 字符串 + f64 + 2 字符串，写单例 `4029336`；C→S 22、UI 文本、JS `Image`、base64 localStorage 消费（B） |
 | 11 | S→C 40 | 三点写入 `world+22136` 向量，该向量只在析构时清零，**无渲染读者**（B） |
 | 12 | 关闭码枚举 | **已闭合**：0 `kUnknown`、1 `kOutdated`、2 `kServerFull`、3 `kInvalidToken`、4 `kProtocolError`、5 `kShuttingDown`、6 `kTooManyConnections`、7 `kIdle`、8 `kBanned`、9 `kChangeSimulation`、10 `kKicked`、≥11 `NOT_IN_ENUM`（B） |
-| 13 | `0x80/0x20000/0x40000` | `0x80` = Leech 前驱句柄（B）；`0x20000` 是 22,528 B 池中的 176 B 槽，对象被 `$597` 当光晕状态读取（B）；`0x40000` 是 2,048 B 池中的 16 B 槽，`world+2892` 链表从不遍历，字节可判 write-only（B/W） |
+| 13 | `0x80/0x20000/0x40000` | `0x80` = Leech 前驱句柄（B）；`0x20000` 是 22,528 B 池中的 176 B 槽，对象被 `$597` 当光晕状态读取（B）；`0x40000` 是 2,048 B 池中的 16 B 槽，`$622` 从实体 `+116` 直接读取其 `+8`，bit 0/1 驱动 `$471` 的紫色/苍白状态染色（B/R） |
 | 14 | profile 完整 schema | **已闭合**：607 B 游客基线；level、flags、276 collected vu、4 unknown vu、string_a、camera Y、27 B gallery、zoom、string_b、scalar3、control、camera X、276 inventory vu、可选 xp vu（见 05） |
 | 15 | 聊天是否存在 | **不存在**：18 是死字符串，29 是常量 `"admin"`，17 是登录，22 是凭据回传；没有文本输入→聊天命令对（B） |
 | 16 | 数据段地址偏移 | **已修复** `decode_escapes` 的 `\00` bug；地址与 `wasm-objdump` 逐段核对（A） |

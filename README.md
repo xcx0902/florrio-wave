@@ -63,6 +63,7 @@ npm run dev -- --snapshot "$PWD/reference/20221030" --rotation ocean
 ```sh
 npm run build
 npm test
+npm run test:faces # 原版浏览器：攻击/防御表情、松开恢复与四方向瞳孔
 
 # 启动正式宿主，默认端口 8480。
 npm start -- --snapshot "$PWD/reference/20221030"

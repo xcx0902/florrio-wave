@@ -284,6 +284,9 @@ struct PlayerView {
   std::optional<PlayerId> killer_player;
   // Control epochs within one physical life may change during area transfers.
   std::uint64_t life_start_generation = 0;
+  bool attack = false;
+  bool defend = false;
+  double aim_angle = 0;
   bool operator==(const PlayerView&) const = default;
 };
 
